@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM rust:latest AS chef
+FROM rust:1-trixie AS chef
 # Installed from crates.io rather than pulled as a third-party image, so the
 # build stage only ever runs the official rust image plus a pinned crate.
 RUN cargo install cargo-chef --locked --version 0.1.78
@@ -21,7 +21,7 @@ COPY . .
 RUN cargo build --release
 
 # Copy the binary into a new container for a smaller docker image
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 RUN apt-get update && apt-get install -y libssl-dev ca-certificates
 
