@@ -19,10 +19,23 @@ pub fn correct_password(request: &tiny_http::Request) -> bool {
 }
 
 pub fn from_tailnet(addr: &std::net::SocketAddr) -> Option<String> {
-    let out = std::process::Command::new("tailscale")
+    let out = match std::process::Command::new("tailscale")
         .args(["whois", "--json", &addr.to_string()])
         .output()
-        .ok()?;
+    {
+        Ok(out) => out,
+        Err(e) => {
+            eprintln!("tailscale whois {addr}: failed to run: {e}");
+            return None;
+        }
+    };
+    if !out.status.success() {
+        eprintln!(
+            "tailscale whois {addr}: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        );
+        return None;
+    }
     let j: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
     j["Node"]["ComputedName"].as_str().map(str::to_owned)
 }
