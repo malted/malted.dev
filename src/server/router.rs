@@ -70,7 +70,7 @@ fn redirect(request: Request, url: String) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-pub fn handle_catchall_request(
+pub async fn handle_catchall_request(
     request: Request,
     state: std::sync::Arc<parking_lot::RwLock<crate::State>>,
 ) -> Result<(), Box<dyn Error>> {
@@ -82,12 +82,14 @@ pub fn handle_catchall_request(
         None => (404, ROOT_FILEZ_DIR.read_to_string("404.txt")?),
     };
 
-    let text = crate::server::render::replace_emojis(text, &request, state);
+    println!("{:?}", crate::server::header(&request, "User-Agent"));
+    let their_ip = request.remote_addr().map(|a| a.ip());
+    let text = crate::server::render::replace_emojis(text, their_ip, state).await;
 
     let mut details: TextPageDetails = text.parse()?;
 
     if details.descriptors.len() < 3 || details.descriptors[0] != "MALTEDDEV" {
-        return Ok(paper_page(request, &details, status));
+        panic!("{url}: details.descriptors.len() < 3 || details.descriptors[0] != \"MALTEDDEV\"");
     }
 
     let allowed = match details.descriptors[2].as_str() {

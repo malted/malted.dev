@@ -147,29 +147,35 @@ mod text {
         }
     }
 
-    pub fn replace_emojis(
+    pub async fn replace_emojis(
         raw: String,
-        request: &Request,
+        their_ip: Option<std::net::IpAddr>,
         state: std::sync::Arc<parking_lot::RwLock<crate::State>>,
     ) -> String {
         use geo::{Distance, Haversine};
 
-        let user_agent = header(&request, "User-Agent");
-        println!("{:?}", user_agent);
+        let their_location = match their_ip {
+            Some(ip) => LocationInfo::from_ip(ip.to_string()).await,
+            None => None,
+        };
 
-        let my_location = &state.read().location;
-        let their_location = LocationInfo::from_request(&request);
-
-        let location_string = match (my_location, their_location) {
+        let location_string = match (&state.read().location, their_location) {
             (Some(me_loc), Some(their_loc)) => {
-                let me = geo::point!(x: me_loc.lat, y: me_loc.lng);
-                let you = geo::point!(x: their_loc.lat, y: their_loc.lng);
+                let me = geo::point!(x: me_loc.lng, y: me_loc.lat);
+                let you = geo::point!(x: their_loc.lng, y: their_loc.lat);
                 let distance = Haversine.distance(me, you) as isize / 1_000;
 
                 let is_uk = me_loc.country.eq_ignore_ascii_case("UK")
                     || me_loc.country.eq_ignore_ascii_case("United Kingdom")
                     || me_loc.country.eq_ignore_ascii_case("GB");
-                let same_country = me_loc.country.eq_ignore_ascii_case(&their_loc.country);
+                // The geoip API returns ISO codes; my updater sends full names.
+                let my_code = match me_loc.country.to_ascii_lowercase().as_str() {
+                    "united states" | "usa" => "US",
+                    "canada" => "CA",
+                    "france" => "FR",
+                    _ => me_loc.country.as_str(),
+                };
+                let same_country = my_code.eq_ignore_ascii_case(&their_loc.country);
 
                 let where_i_am = if is_uk {
                     "at home in the UK".to_string()
@@ -214,7 +220,6 @@ mod text {
             }
             _ => "I can't tell where either of us are, but I hope to see you soon!".to_string(),
         };
-        let _ = my_location;
 
         let song_string = match &state.read().song_info {
             Some(si) => {

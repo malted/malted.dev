@@ -76,7 +76,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             match service.as_str() {
                 "location" => crate::base::location::location(request, state_clone),
                 "api" => api::api(request, state_clone),
-                _ => handle_catchall_request(request, state_clone).unwrap(),
+                _ => handle_catchall_request(request, state_clone).await.unwrap(),
             }
         });
     }
