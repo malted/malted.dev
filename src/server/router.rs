@@ -118,9 +118,13 @@ pub async fn handle_catchall_request(
     if allowed {
         paper_page(request, &details, status);
     } else {
-        // Don't reveal that the page exists.
-        let not_found: TextPageDetails = ROOT_FILEZ_DIR.read_to_string("404.txt")?.parse()?;
-        paper_page(request, &not_found, 404);
+        paper_page(
+            request,
+            &ROOT_FILEZ_DIR
+                .read_to_string("404.txt")?
+                .parse::<TextPageDetails>()?,
+            404,
+        );
     }
     Ok(())
 }
