@@ -33,6 +33,25 @@ pub fn header<'a>(request: &'a Request, name: &'static str) -> Option<&'a str> {
         .map(|h| h.value.as_str())
 }
 
+/// The visitor's IP. Behind the reverse proxy `remote_addr` is the proxy's
+/// container address, so take the last `X-Forwarded-For` entry (the one the
+/// proxy appended). Only trusted when the peer is private, so a direct
+/// public request can't spoof it.
+pub fn client_ip(request: &Request) -> Option<std::net::IpAddr> {
+    let peer = request.remote_addr()?.ip();
+    let from_proxy = match peer {
+        std::net::IpAddr::V4(v4) => v4.is_private() || v4.is_loopback(),
+        std::net::IpAddr::V6(v6) => v6.is_loopback() || v6.is_unique_local(),
+    };
+    if !from_proxy {
+        return Some(peer);
+    }
+    header(request, "X-Forwarded-For")
+        .and_then(|xff| xff.rsplit(',').next())
+        .and_then(|ip| ip.trim().parse().ok())
+        .or(Some(peer))
+}
+
 //
 // fn fourohfour(request: Request) {
 //     let mut file = ROOT_FILEZ_DIR.open("404.txt").expect("404.txt missing");

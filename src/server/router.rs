@@ -83,7 +83,7 @@ pub async fn handle_catchall_request(
     };
 
     println!("{:?}", crate::server::header(&request, "User-Agent"));
-    let their_ip = request.remote_addr().map(|a| a.ip());
+    let their_ip = crate::server::client_ip(&request);
     let text = crate::server::render::replace_emojis(text, their_ip, state).await;
 
     let mut details: TextPageDetails = text.parse()?;
@@ -104,7 +104,7 @@ pub async fn handle_catchall_request(
             }
             true
         }
-        "TSCNET" => match request.remote_addr().and_then(from_tailnet) {
+        "TSCNET" => match crate::server::client_ip(&request).and_then(from_tailnet) {
             Some(tailnet_device_name) => {
                 println!("{:?}", tailnet_device_name);
                 details.descriptors[2] = format!("TSCNET:{tailnet_device_name}");

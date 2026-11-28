@@ -18,7 +18,7 @@ pub fn correct_password(request: &tiny_http::Request) -> bool {
     return correct_password;
 }
 
-pub fn from_tailnet(addr: &std::net::SocketAddr) -> Option<String> {
+pub fn from_tailnet(addr: std::net::IpAddr) -> Option<String> {
     let out = match std::process::Command::new("tailscale")
         .args(["whois", "--json", &addr.to_string()])
         .output()
