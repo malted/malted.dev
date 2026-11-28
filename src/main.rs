@@ -36,6 +36,13 @@ struct State {
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     dotenv::dotenv().ok();
 
+    tokio::spawn(async {
+        let mut term =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).unwrap();
+        tokio::select! { _ = term.recv() => {}, _ = tokio::signal::ctrl_c() => {} }
+        std::process::exit(0);
+    });
+
     let state = Arc::new(RwLock::new(State {
         song_info: None,
         reading_list: vec![],
