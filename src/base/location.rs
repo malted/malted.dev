@@ -33,6 +33,8 @@ impl LocationInfo {
             .ok()?;
         let j = j.as_object()?;
 
+        println!("{:?}", j);
+
         Some(Self {
             lat: j.get("latitude")?.as_str()?.parse().ok()?,
             lng: j.get("longitude")?.as_str()?.parse().ok()?,

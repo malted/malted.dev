@@ -63,10 +63,10 @@ pub async fn last_battles() -> reqwest::Result<Vec<ClashBattle>> {
 
     let url = format!("https://api.clashroyale.com/v1/players/{tag}/battlelog");
     let res: Value = client.get(url).send().await?.json().await?;
-    let res: Vec<ClashBattle> = match serde_json::from_value(res) {
+    let res: Vec<ClashBattle> = match serde_json::from_value(res.clone()) {
         Ok(battles) => battles,
         Err(e) => {
-            eprintln!("failed to parse clash battlelog: {e}");
+            eprintln!("failed to parse clash battlelog: {e}: {res}");
             Vec::new()
         }
     };
