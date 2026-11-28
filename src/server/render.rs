@@ -238,7 +238,10 @@ mod text {
                     None => String::new(),
                 };
 
-                format!("{} listening to {} by {}.{month}", time, si.track, si.artist)
+                format!(
+                    "{} listening to {} by {}.{month}",
+                    time, si.track, si.artist
+                )
             }
             None => "".to_string(),
         };
