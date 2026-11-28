@@ -5,12 +5,12 @@ use tiny_http::{Request, Response};
 pub use text::{paper_page, replace_emojis};
 
 mod text {
-    use crate::{base::location::LocationInfo, server::header};
+    use crate::base::location::LocationInfo;
 
     use super::*;
 
     #[allow(private_interfaces)]
-    pub fn paper_page(request: Request, details: &TextPageDetails, status: i32) {
+    pub async fn paper_page(request: Request, details: &TextPageDetails, status: i32) {
         let mut line_max = 60;
 
         let user_agent = request
@@ -108,7 +108,7 @@ mod text {
                 stream_writable(&mut stream, &c.to_string());
 
                 if c != '\n' && c != ' ' {
-                    std::thread::sleep(std::time::Duration::from_micros(5_000));
+                    tokio::time::sleep(tokio::time::Duration::from_micros(5_000)).await;
                 }
             }
         }

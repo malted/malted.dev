@@ -116,7 +116,7 @@ pub async fn handle_catchall_request(
     };
 
     if allowed {
-        paper_page(request, &details, status);
+        paper_page(request, &details, status).await;
     } else {
         paper_page(
             request,
@@ -124,7 +124,8 @@ pub async fn handle_catchall_request(
                 .read_to_string("404.txt")?
                 .parse::<TextPageDetails>()?,
             404,
-        );
+        )
+        .await;
     }
     Ok(())
 }
