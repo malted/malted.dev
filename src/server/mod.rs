@@ -2,27 +2,13 @@ pub mod protected;
 pub mod render;
 pub mod router;
 
-use cap_std::{ambient_authority, fs::Dir};
-use std::{error::Error, io::Read, sync::LazyLock};
-use tiny_http::{Header, Request, Response};
-
-use crate::base::location::LocationInfo;
-
-enum PageType {
-    Text(TextPageDetails),
-    Typst,
-}
+use tiny_http::Request;
 
 struct TextPageDetails {
     descriptors: Vec<String>,
     title: String,
     date: Option<String>,
     body: String,
-}
-impl TextPageDetails {
-    fn descriptors_joined(&self) -> String {
-        self.descriptors.join(" ")
-    }
 }
 impl std::str::FromStr for TextPageDetails {
     type Err = &'static str;

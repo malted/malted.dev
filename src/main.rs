@@ -1,9 +1,10 @@
 use parking_lot::RwLock;
 use rand::prelude::IndexedRandom;
 use serde::Deserialize;
-use std::io::{Read, Write};
-use std::{sync::Arc, thread, time::Duration};
+use std::io::Read;
+use std::sync::Arc;
 use tiny_http::{Method, Request, Response};
+use tokio::time::Duration;
 use url::Url;
 
 use crate::base::location::LocationInfo;
@@ -17,9 +18,7 @@ mod server;
 
 #[derive(Deserialize, Debug, Clone)]
 struct ReadingListItem {
-    #[allow(dead_code)]
     date_added: Option<String>,
-    #[allow(dead_code)]
     title: Option<String>,
     url: String,
 }
