@@ -233,10 +233,12 @@ mod text {
                     }
                 };
 
-                format!(
-                    "{} listening to {} by {}. This month I've been listening to lots of {}!!",
-                    time, si.track, si.artist, si.month_artist
-                )
+                let month = match &si.month_artist {
+                    Some(a) => format!(" This month I've been listening to lots of {a}!!"),
+                    None => String::new(),
+                };
+
+                format!("{} listening to {} by {}.{month}", time, si.track, si.artist)
             }
             None => "".to_string(),
         };
