@@ -58,7 +58,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
     for request in server.incoming_requests() {
         let url_string = format!("http://localhost{}", request.url());
-        let parsed = Url::parse(&url_string).expect("invalid URL");
+        let parsed = match Url::parse(&url_string) {
+            Ok(u) => u,
+            Err(_) => {
+                let _ = request.respond(Response::empty(400));
+                continue;
+            }
+        };
 
         let service: String = parsed
             .path_segments()
