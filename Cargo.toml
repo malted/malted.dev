@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+base64 = "0.23.1"
+cap-std = "4.0.3"
+capitalize = "0.3.4"
 chrono = { version = "0.4", features = ["serde"] }
 chrono-humanize = "0.2.3"
 dotenv = "0.15.0"

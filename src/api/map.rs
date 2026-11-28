@@ -1,8 +1,9 @@
-use crate::base::location::LOCATION_STATE;
 use jsonwebtoken::crypto::sign;
 use url::Url;
 
-pub fn generate_url(is_dark: bool) -> String {
+use crate::base::location::LocationInfo;
+
+pub fn generate_url(location: &Option<LocationInfo>, is_dark: bool) -> String {
     let color_scheme = if is_dark { "dark" } else { "light" };
     let url_base = format!(
         "https://snapshot.apple-mapkit.com/api/v1/snapshot?z=12&scale=2&size=600x200&colorScheme={color_scheme}"
@@ -18,7 +19,7 @@ pub fn generate_url(is_dark: bool) -> String {
         .expect("an APPLE_MAPKIT_KEY_PRIVATE env var")
         .replace("\\n", "\n"); // fixes newlines in docker compose file env section.
 
-    if let Some(loc) = LOCATION_STATE.lock().unwrap().as_ref() {
+    if let Some(loc) = location {
         let center = format!("{}, {}, {}", loc.city, loc.state, loc.country);
         eprintln!("[map] center={center:?}, lat={}, lng={}", loc.lat, loc.lng);
         url.query_pairs_mut().append_pair("center", &center);

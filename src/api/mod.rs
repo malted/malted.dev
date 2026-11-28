@@ -5,10 +5,10 @@ use std::env;
 use tiny_http::{Header, Request, Response};
 use url::Url;
 
-use crate::base::location::{LOCATION_STATE, LocationInfo};
+use crate::base::location::LocationInfo;
 
 // /api
-pub fn api(request: Request) {
+pub fn api(request: Request, state: std::sync::Arc<parking_lot::RwLock<crate::State>>) {
     let choice = request
         .url()
         .split("/")
@@ -19,8 +19,8 @@ pub fn api(request: Request) {
         .unwrap();
 
     match choice {
-        "location" => handle_location(request),
-        "get_location" => get_location(request),
+        "location" => handle_location(request, state),
+        "get_location" => get_location(request, state),
         _ => {
             let response = Response::from_string("Endpoint not found").with_status_code(404);
             let _ = request.respond(response);
@@ -28,7 +28,7 @@ pub fn api(request: Request) {
     }
 }
 
-fn handle_location(request: Request) {
+fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<crate::State>>) {
     let url_string = format!("http://localhost{}", request.url());
     let parsed_url = match Url::parse(&url_string) {
         Ok(url) => url,
@@ -112,8 +112,8 @@ fn handle_location(request: Request) {
     });
 
     {
-        let mut state = LOCATION_STATE.lock().unwrap();
-        *state = Some(LocationInfo {
+        let mut state = state.write();
+        state.location = Some(LocationInfo {
             lat,
             lng,
             city: city.clone(),
@@ -132,10 +132,10 @@ fn handle_location(request: Request) {
     let _ = request.respond(response);
 }
 
-fn get_location(request: Request) {
-    let state = LOCATION_STATE.lock().unwrap();
+fn get_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<crate::State>>) {
+    let state = state.read();
 
-    let loc = match state.as_ref() {
+    let loc = match &state.location {
         Some(loc) => loc,
         None => {
             let response =
