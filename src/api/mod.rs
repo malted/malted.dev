@@ -20,7 +20,6 @@ pub fn api(request: Request, state: std::sync::Arc<parking_lot::RwLock<crate::St
 
     match choice {
         "location" => handle_location(request, state),
-        "get_location" => get_location(request, state),
         _ => {
             let response = Response::from_string("Endpoint not found").with_status_code(404);
             let _ = request.respond(response);
@@ -126,30 +125,6 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
         "Location saved: lat={}, lng={}, city={}, state={}, country={}",
         lat, lng, city, state_name, country
     );
-    let response = Response::from_string(response_body)
-        .with_header(Header::from_bytes(&b"Content-Type"[..], &b"text/plain"[..]).unwrap());
-
-    let _ = request.respond(response);
-}
-
-fn get_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<crate::State>>) {
-    let state = state.read();
-
-    let loc = match &state.location {
-        Some(loc) => loc,
-        None => {
-            let response =
-                Response::from_string("No location data available").with_status_code(404);
-            let _ = request.respond(response);
-            return;
-        }
-    };
-
-    let response_body = format!(
-        "Current location:\nLatitude: {}\nLongitude: {}\nCity: {}\nState: {}\nCountry: {}",
-        loc.lat, loc.lng, loc.city, loc.state, loc.country
-    );
-
     let response = Response::from_string(response_body)
         .with_header(Header::from_bytes(&b"Content-Type"[..], &b"text/plain"[..]).unwrap());
 
