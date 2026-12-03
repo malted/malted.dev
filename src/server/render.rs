@@ -262,20 +262,23 @@ mod text {
 
                 let ago = chrono_humanize::HumanTime::from(battle.battle_time).to_string();
 
-                let s = if me.trophy_change.expect("a None trophy_change should have been caught at the last_clash_battle setting point. It indicates it wasn't a ladder match.").is_positive() {
-                    format!(
-                        "\n{ago} I {}-crowned a {} deck using my {} deck in Clash Royale.\n",
+                let (theirs, mine) = (
+                    crate::clash::top_cards(&them.cards),
+                    crate::clash::top_cards(&me.cards),
+                );
+                let s = match me.crowns.cmp(&them.crowns) {
+                    std::cmp::Ordering::Greater => format!(
+                        "\n{ago} I {}-crowned a {theirs} deck using my {mine} deck in Clash Royale.\n",
                         me.crowns,
-                        crate::clash::top_cards(&them.cards),
-                        crate::clash::top_cards(&me.cards),
-                    )
-                } else {
-                    format!(
-                        "\n{ago} I got {}-crowned by a {} deck against my {} deck in Clash Royale.\n",
+                    ),
+                    std::cmp::Ordering::Less => format!(
+                        "\n{ago} I got {}-crowned by a {theirs} deck against my {mine} deck in Clash Royale.\n",
+                        them.crowns,
+                    ),
+                    std::cmp::Ordering::Equal => format!(
+                        "\n{ago} I drew {0}-{0} with a {theirs} deck using my {mine} deck in Clash Royale.\n",
                         me.crowns,
-                        crate::clash::top_cards(&them.cards),
-                        crate::clash::top_cards(&me.cards),
-                    )
+                    ),
                 };
 
                 let mut s = s.chars();
