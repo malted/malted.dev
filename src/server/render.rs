@@ -201,7 +201,7 @@ mod text {
                     ),
                     d if d < 5000 => format!("{starter} When we're closer, let's meet up!"),
                     _ => format!(
-                        "{starter} That's like, a whole world away. Why are you so far away? Why am I so far away?? Questions that could be rendered moot with a flight :)"
+                        "{starter} That's like, a whole world away. Why are you so far away? Why am I so far away??"
                     ),
                 }
             }
