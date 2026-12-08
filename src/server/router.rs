@@ -117,11 +117,15 @@ pub async fn handle_catchall_request(
         n => panic!("Typo in file for request path {url} - unrecognised network: {n}"),
     };
 
+    let headers = request.headers().to_owned();
+    let mut stream = request.into_writer();
+
     if allowed {
-        paper_page(request, &details, status).await;
+        paper_page(&mut stream, headers, &details, status).await;
     } else {
         paper_page(
-            request,
+            &mut stream,
+            headers,
             &ROOT_FILEZ_DIR
                 .read_to_string("404.txt")?
                 .parse::<TextPageDetails>()?,
@@ -129,5 +133,17 @@ pub async fn handle_catchall_request(
         )
         .await;
     }
+
+    //     loop {
+    //         tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
+    //
+    //         let content = "\t\tGermany";
+    //         let chunk = format!("{:x}\r\n{}\r\n", content.len(), content);
+    //         if let Err(e) = stream.write_all(chunk.as_bytes()).and_then(|_| stream.flush()) {
+    //             println!("client disconnected: {e}");
+    //             return Ok(());
+    //         }
+    //     }
+
     Ok(())
 }

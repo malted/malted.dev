@@ -12,10 +12,10 @@ chrono-humanize = "0.2.3"
 dotenv = "0.15.0"
 geo = "0.31.0"
 jsonwebtoken = { version = "10.3.0", features = ["rust_crypto", "use_pem"] }
-lazy_static = "1.4"
 parking_lot = "0.12.5"
 rand = "0.10.2"
 reqwest = { version = "0.12.24", features = ["json"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.145"
 tiny_http = "0.12.0"
@@ -29,4 +29,3 @@ url = "2.5.7"
 # Full DWARF for 600 crates is a big chunk of codegen time; line tables are
 # enough for backtraces and panics.
 debug = "line-tables-only"
-

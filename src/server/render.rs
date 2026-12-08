@@ -5,16 +5,22 @@ use tiny_http::{Request, Response};
 pub use text::{paper_page, replace_emojis};
 
 mod text {
+    use tiny_http::Header;
+
     use crate::base::location::LocationInfo;
 
     use super::*;
 
     #[allow(private_interfaces)]
-    pub async fn paper_page(request: Request, details: &TextPageDetails, status: i32) {
+    pub async fn paper_page(
+        stream: &mut Box<dyn Write + Send>,
+        headers: Vec<Header>,
+        details: &TextPageDetails,
+        status: i32,
+    ) {
         let mut line_max = 60;
 
-        let user_agent = request
-            .headers()
+        let user_agent = headers
             .iter()
             .find(|h| h.field.as_str() == "User-Agent")
             .map(|h| h.value.as_str().to_owned());
@@ -25,9 +31,9 @@ mod text {
             }
         }
 
-        let mut stream = request.into_writer();
-        stream_http(&mut stream, true, status);
-        stream_header(&mut stream);
+        // let mut stream = request.into_writer();
+        stream_http(stream, true, status);
+        stream_header(stream);
 
         let title_length = details.title.chars().count();
         let title_px = (line_max - title_length) / 2;
@@ -105,7 +111,7 @@ mod text {
             let line = margin + line + "\n";
 
             for c in line.chars() {
-                stream_writable(&mut stream, &c.to_string());
+                stream_writable(stream, &c.to_string());
 
                 if c != '\n' && c != ' ' {
                     tokio::time::sleep(tokio::time::Duration::from_micros(5_000)).await;
@@ -117,7 +123,7 @@ mod text {
         stream.flush().unwrap();
     }
 
-    fn stream_writable(stream: &mut Box<dyn Write + Send + 'static>, content: &str) {
+    pub fn stream_writable(stream: &mut Box<dyn Write + Send + 'static>, content: &str) {
         stream
             .write_all(format!("{:x}\r\n{}\r\n", content.len(), content).as_bytes())
             .unwrap();

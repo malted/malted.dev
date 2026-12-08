@@ -1,3 +1,6 @@
 **/target
 **.env
 .DS_Store
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

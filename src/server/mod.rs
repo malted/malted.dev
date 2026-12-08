@@ -1,3 +1,4 @@
+pub mod db;
 pub mod protected;
 pub mod render;
 pub mod router;

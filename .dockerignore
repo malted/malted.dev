@@ -30,3 +30,6 @@
 /target
 LICENSE
 README.md
+**/*.sqlite
+**/*.sqlite-wal
+**/*.sqlite-shm

@@ -59,7 +59,7 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
         return;
     }
 
-    let mut lat: f64 = match query_pairs.get("lat").and_then(|s| s.parse().ok()) {
+    let lat: f64 = match query_pairs.get("lat").and_then(|s| s.parse().ok()) {
         Some(v) => v,
         None => {
             let response = Response::from_string("Missing or invalid lat").with_status_code(400);
@@ -67,7 +67,7 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
             return;
         }
     };
-    let mut lng: f64 = match query_pairs.get("lng").and_then(|s| s.parse().ok()) {
+    let lng: f64 = match query_pairs.get("lng").and_then(|s| s.parse().ok()) {
         Some(v) => v,
         None => {
             let response = Response::from_string("Missing or invalid lng").with_status_code(400);
@@ -75,9 +75,24 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
             return;
         }
     };
-    let mut city = query_pairs.get("city").cloned().unwrap_or_default();
-    let mut state_name = query_pairs.get("state").cloned().unwrap_or_default();
-    let mut country = query_pairs.get("country").cloned().unwrap_or_default();
+    let city = query_pairs.get("city").cloned().unwrap_or_default();
+    let state_name = query_pairs.get("state").cloned().unwrap_or_default();
+    let country = query_pairs.get("country").cloned().unwrap_or_default();
+
+    let mut location_info = LocationInfo {
+        lat,
+        lng,
+        city: city.clone(),
+        state: state_name.clone(),
+        country: country.clone(),
+    };
+
+    if let (Ok(s), Some(tx)) = (
+        serde_json::to_string(&location_info),
+        crate::LOCATION_TX.get(),
+    ) {
+        let _ = tx.send(s);
+    }
 
     match env::var("LOCATION_HIDDEN_CITY") {
         Ok(hidden_city) => {
@@ -89,11 +104,13 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
             );
             if city.trim().eq_ignore_ascii_case(&hidden_city.trim()) {
                 eprintln!("[location] Hiding location: overriding to London");
-                city = "London".to_string();
-                state_name = "England".to_string();
-                country = "United Kingdom".to_string();
-                lat = 51.5074;
-                lng = -0.1278;
+                location_info = LocationInfo {
+                    lat: 51.5074,
+                    lng: -0.1278,
+                    city: "London".into(),
+                    state: "England".into(),
+                    country: "United Kingdom".into(),
+                };
             }
         }
         Err(e) => {
@@ -112,13 +129,7 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
 
     {
         let mut state = state.write();
-        state.location = Some(LocationInfo {
-            lat,
-            lng,
-            city: city.clone(),
-            state: state_name.clone(),
-            country: country.clone(),
-        });
+        state.location = Some(location_info);
     }
 
     let response_body = format!(

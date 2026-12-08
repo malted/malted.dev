@@ -2,7 +2,8 @@ use parking_lot::RwLock;
 use rand::prelude::IndexedRandom;
 use serde::Deserialize;
 use std::io::Read;
-use std::sync::Arc;
+use std::sync::mpsc::Sender;
+use std::sync::{Arc, OnceLock};
 use tiny_http::{Method, Request, Response};
 use tokio::time::Duration;
 use url::Url;
@@ -31,6 +32,8 @@ struct State {
     location: Option<LocationInfo>,
 }
 
+pub static LOCATION_TX: OnceLock<Sender<String>> = OnceLock::new();
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     dotenv::dotenv().ok();
@@ -41,6 +44,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         tokio::select! { _ = term.recv() => {}, _ = tokio::signal::ctrl_c() => {} }
         std::process::exit(0);
     });
+
+    let db_path = std::env::var("DB_PATH").unwrap_or_else(|_| "db.sqlite".into());
+    crate::server::db::start(&db_path);
 
     let state = Arc::new(RwLock::new(State {
         song_info: None,
@@ -54,7 +60,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let port = std::env::var("PORT").unwrap_or("3000".to_string());
 
     let server = tiny_http::Server::http(format!("0.0.0.0:{port}")).unwrap();
-    println!("Started at http://0.0.0.0:{port}");
+    println!("Started at http://localhost:{port}");
 
     for request in server.incoming_requests() {
         let url_string = format!("http://localhost{}", request.url());

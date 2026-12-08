@@ -1,4 +1,5 @@
 use reqwest::Client;
+use serde::Serialize;
 use std::{io::Write, sync::LazyLock, time::Duration};
 use tiny_http::Request;
 use url::Url;
@@ -10,7 +11,7 @@ static GEOIP_CLIENT: LazyLock<Client> = LazyLock::new(|| {
         .unwrap()
 });
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct LocationInfo {
     pub lat: f64,
     pub lng: f64,
