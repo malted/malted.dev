@@ -87,13 +87,6 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
         country: country.clone(),
     };
 
-    if let (Ok(s), Some(tx)) = (
-        serde_json::to_string(&location_info),
-        crate::LOCATION_TX.get(),
-    ) {
-        let _ = tx.send(s);
-    }
-
     match env::var("LOCATION_HIDDEN_CITY") {
         Ok(hidden_city) => {
             eprintln!(
@@ -122,7 +115,14 @@ fn handle_location(request: Request, state: std::sync::Arc<parking_lot::RwLock<c
         "[location] Saving: lat={lat}, lng={lng}, city={city:?}, state={state_name:?}, country={country:?}"
     );
 
-    let gh_city = city.clone();
+    if let (Ok(s), Some(tx)) = (
+        serde_json::to_string(&location_info),
+        crate::LOCATION_TX.get(),
+    ) {
+        let _ = tx.send(s);
+    }
+
+    let gh_city = location_info.city.clone();
     tokio::spawn(async move {
         crate::base::github::update_github_location(&gh_city).await;
     });
