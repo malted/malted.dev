@@ -104,16 +104,13 @@ pub async fn handle_catchall_request(
             }
             true
         }
-        // Caddy sets this only on the tailnet-only listener and strips it on
-        // the public one; the app isn't reachable except through Caddy.
-        "TSCNET" if crate::server::header(&request, "X-Via-Tailnet") == Some("1") => {
-            let name = crate::server::client_ip(&request)
-                .and_then(from_tailnet)
-                .unwrap_or_else(|| "tailnet".into());
-            details.descriptors[2] = format!("TSCNET:{name}");
-            true
-        }
-        "TSCNET" => false,
+        "TSCNET" => match crate::server::client_ip(&request).and_then(from_tailnet) {
+            Some(name) => {
+                details.descriptors[2] = format!("TSCNET:{name}");
+                true
+            }
+            None => false,
+        },
         n => panic!("Typo in file for request path {url} - unrecognised network: {n}"),
     };
 
